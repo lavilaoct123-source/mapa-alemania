@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Industria 4.0 en Alemania 2025 | Caso Líder Mundial</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        body { margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; background:#f8f9fa; }
+        #map { height:100vh; }
+        .titulo {
+            position:absolute; top:15px; left:50%; transform:translateX(-50%); z-index:1000;
+            background:rgba(0,51,102,0.97); color:white; padding:12px 32px; border-radius:12px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.4); text-align:center; font-size:22px; font-weight:bold;
+            transition: opacity 0.4s;
+        }
+        .creditos {
+            position:absolute; bottom:8px; right:8px; z-index:1000; background:rgba(0,0,0,0.7);
+            color:white; padding:6px 10px; border-radius:6px; font-size:12px;
+        }
+        .leaflet-popup-content { line-height:1.7; font-size:14.5px; margin:12px; max-width:460px; }
+        .leaflet-popup-content h3 { margin:0 0 8px; color:#003366; font-size:19px; }
+        .leaflet-popup-content b { color:#d35400; }
+        .leaflet-popup-content hr { border-top:1px solid #ddd; margin:10px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="titulo" id="titulo">
+        Industria 4.0 en Alemania 2025<br>
+        <small>IFR World Robotics 20-noviembre-2025</small>
+    </div>
+
+    <div id="map"></div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([51.1657, 10.4515], 7);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.de/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap colaboradores'
+        }).addTo(map);
+
+        // Escala verde → naranja
+        function getColor(n) {
+            return n >= 10 ? '#006400' :
+                   n >= 9.8 ? '#2d8b00' :
+                   n >= 9.5 ? '#66a103' :
+                   n >= 9.2 ? '#ffb300' :
+                   n >= 9.0 ? '#ff8c00' : '#e67e22';
+        }
+
+        const datos = [
+            ["Alemania Nacional",52.5200,13.4050,10,
+             "Líder mundial en Industria 4.0<br>Densidad de robots: <b>429 por 10.000 trabajadores</b> (IFR 20-nov-2025, puesto 4 mundial)<br>Gasto I+D: 3,14% del PIB<br>68% de PyMEs digitalizadas<br>98% cobertura 5G industrial",
+             "Plataforma Industrie 4.0 (2011), liderazgo Siemens, Bosch, SAP, Fraunhofer, ecosistema público-privado",
+             "Escasez de talento cualificado (−400.000 puestos), altos costos energéticos, ciberseguridad (+180% ataques en 2024-25)",
+             "IoT, IA, Robótica avanzada, Big Data, Gemelos Digitales, RA/RV, Fabricación aditiva, 5G privado",
+             "Manufacturing-X 2025, Factory 56 carbono-neutral, Bosch Dresde fase 2, Siemens GenAI industrial",
+             "Crear una Plataforma Nacional I4.0 con participación público-privada + subsidios 50-70% a PyMEs + modelo de formación dual alemán"],
+
+            ["Automotriz – Stuttgart",48.7758,9.1829,10,
+             "Mayor densidad de robots de Europa<br>Factory 56 Mercedes: referente mundial de fábrica inteligente y carbono-neutral",
+             "Producción automatizada, gemelos digitales, mantenimiento predictivo, líneas flexibles",
+             "Altos costos de modernización, dependencia de proveedores tecnológicos, riesgos cibernéticos",
+             "Robótica colaborativa, Gemelos Digitales, IA predictiva",
+             "Factory 56 100% 4.0 + Porsche con 800 cobots operativos en 2025",
+             "Crear clústeres automotrices fuertes (ej. México con nearshoring exitoso)"],
+
+            ["Manufactura – Múnich",48.1351,11.5820,9.8,
+             "Siemens Amberg: fábrica electrónica con 99,999% autonomía<br>BMW iFactory con gemelo digital completo",
+             "Robots colaborativos, IoT para control de calidad en tiempo real",
+             "Capacitación insuficiente, resistencia cultural al cambio",
+             "IA, Gemelos Digitales, Edge Computing, MindSphere",
+             "Siemens GenAI industrial 2025 + BMW iFactory",
+             "Implementar programas tipo Mittelstand 4.0 para digitalización de PyMEs"],
+
+            ["Semiconductores – Dresde",51.0504,13.7373,9.7,
+             "Silicon Saxony: mayor clúster europeo de chips<br>Fábrica Bosch de Dresde: la más moderna del mundo (operativa 2025)",
+             "Fabricación 100% automatizada, redes 5G privadas en planta",
+             "Dependencia de Asia, altos riesgos de ciberseguridad",
+             "5G privado, Cloud industrial, IA de visión",
+             "Inversión €1.000 millones (Ley Chips UE)",
+             "Aprovechar nearshoring (México y Chile son ideales)"],
+
+            ["Energía – Región del Ruhr",51.5139,7.4653,9.3,
+             "Thyssenkrupp: primera acería verde con hidrógeno del mundo (operativa 2025)",
+             "Redes inteligentes, gestión eficiente de recursos, acería verde",
+             "Infraestructura antigua, regulación compleja",
+             "IIoT, Hidrógeno verde, gestión energética con IA",
+             "Transición energética líder mundial",
+             "Modelo perfecto para Chile/Perú/Colombia con recursos renovables"],
+
+            ["Logística – Hamburgo",53.5511,9.9937,9.0,
+             "Puerto de Hamburgo: 95% automatizado<br>DHL 100% 4.0 con seguimiento en tiempo real",
+             "Optimización de rutas, seguimiento en tiempo real, almacenes inteligentes",
+             "Integración de sistemas heredados, ciberseguridad",
+             "IoT, Big Data, Realidad Aumentada",
+             "Mayor puerto inteligente de Europa",
+             "Aplicar modelo a puertos latinoamericanos (Callao, Manzanillo, Santos)"],
+
+            ["Salud/Farmacéutica – Berlín",52.5200,13.4050,8.5,
+             "Bayer + Siemens Healthineers: líderes mundiales en IA médica<br>Nuevos centros de IA médica 2025",
+             "Fabricación personalizada de dispositivos, diagnóstico con IA, impresión 3D de órganos",
+             "Regulación estricta (MDR), privacidad de datos sensibles",
+             "IA, Impresión 3D médica, Big Data clínica",
+             "Centros de excelencia IA médica en Berlín",
+             "Formar alianzas universidad-empresa para salud digital"]
+        ];
+
+        // Leyenda
+        const legend = L.control({position: 'topright'});
+        legend.onAdd = function() {
+            const div = L.DomUtil.create('div', 'info legend');
+            div.style.background = 'rgba(255,255,255,0.95)';
+            div.style.padding = '12px'; div.style.borderRadius = '10px'; div.style.fontSize = '13px';
+            div.innerHTML = '<b>Nivel de adopción I4.0</b><br>' +
+                '<i style="background:#006400;width:20px;height:20px;display:inline-block;border-radius:50%;margin:5px;"></i> 10<br>' +
+                '<i style="background:#66a103;width:20px;height:20px;display:inline-block;border-radius:50%;margin:5px;"></i> 9.5–9.8<br>' +
+                '<i style="background:#ffb300;width:20px;height:20px;display:inline-block;border-radius:50%;margin:5px;"></i> 9.0–9.4<br>' +
+                '<i style="background:#e67e22;width:20px;height:20px;display:inline-block;border-radius:50%;margin:5px;"></i> ≤8.9';
+            return div;
+        };
+        legend.addTo(map);
+
+        // Marcadores + pop-ups completos
+        datos.forEach(d => {
+            const marker = L.circleMarker([d[1], d[2]], {
+                radius: 13,
+                fillColor: getColor(d[3]),
+                color: "#fff",
+                weight: 3,
+                opacity: 1,
+                fillOpacity: 0.92
+            }).addTo(map);
+
+            marker.bindPopup(`
+                <div>
+                    <h3>${d[0]} <small>(${d[3]}/10)</small></h3><hr>
+                    <b>Indicadores clave 2025:</b><br>${d[4]}<br><br>
+                    <b>Aplicaciones reales:</b><br>${d[5]}<br><br>
+                    <b>Adversidades específicas:</b><br>${d[6]}<br><br>
+                    <b>Tecnologías principales:</b><br>${d[7]}<br><br>
+                    <b>Avances recientes:</b><br>${d[8]}<br><br>
+                    <b>Recomendación para países en desarrollo:</b><br>${d[9]}
+                </div>
+            `, {maxWidth: 480});
+
+            marker.on('popupopen', () => document.getElementById('titulo').style.opacity = '0');
+            marker.on('popupclose', () => document.getElementById('titulo').style.opacity = '1');
+        });
+
+        map.fitBounds([[47.2,5.8],[55.1,15.0]]);
+    </script>
+</body>
+</html>
